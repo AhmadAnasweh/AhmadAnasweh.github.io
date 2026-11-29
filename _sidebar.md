@@ -13,6 +13,7 @@ grouped by each note's Category field. No manual sidebar edit is required. -->
   - [🛡️ OfflineAutoruns — persistence review](/notes/offlineautoruns.md)
   - [📁 AnaswehFTP — LAN file sharing](/notes/anaswehftp.md)
   - [🧠 RAMBreaker — memory forensics](/notes/rambreaker.md)
+  - [🦅 Hayabusa GUI — event log investigation](/notes/hayabusa-gui.md)
 - **Reference & workflow**
   - [Notebook self-check](/notes/notebook-self-check.md)
   - [CYBERCAMP3 capstone PDF](/notes/cybercamp3-capstone-pdf.md)
