@@ -2,234 +2,112 @@
 title: "🦅 Hayabusa GUI — Windows event log investigation"
 category: my-tools
 status: in-use
-tags: [hayabusa, evtx, sigma, dfir, windows, threat-intel, virustotal, abuseipdb]
-updated: 2026-11-29T06:00:00Z
+tags: [hayabusa, evtx, sigma, dfir, windows, timeline, kibana, threat-intel]
+updated: 2026-12-21T06:00:00Z
 created: 2026-11-29T06:00:00Z
 ---
 
 # 🦅 Hayabusa GUI — Windows event log investigation
 
-**Hundreds of EVTX files. One investigation you can follow.** Hayabusa GUI is my unofficial desktop front end for [Hayabusa](https://github.com/Yamato-Security/hayabusa) by Yamato Security. You point it at a folder of Windows event logs from many endpoints; it runs Hayabusa 4.4.0 with the pinned rule set (Hayabusa's own rules plus the complete SigmaHQ Windows set), your own Sigma rules and community packs, and turns the result into an alert channel, timelines, a network topology, device pages, baseline anomalies, a process tree, a Kibana-style search and an attack summary.
+**Hundreds of EVTX files. One investigation you can follow, and a timeline you can paste into the report.** Hayabusa GUI is my unofficial front end for [Hayabusa](https://github.com/Yamato-Security/hayabusa) by Yamato Security. Point it at a folder of Windows event logs from many endpoints (or at Hayabusa results you already have): it runs Hayabusa 4.4.0 with the pinned rule set (Hayabusa's own rules plus the complete SigmaHQ Windows set), your own Sigma rules and community packs, and turns the result into a Kibana-style search, timelines, an alert channel, a network topology, device pages, baseline anomalies, a process tree and an attack summary.
 
-**One file, offline by default.** `Hayabusa-GUI.exe` contains Hayabusa and its rules; there is nothing to install. The tool makes **no network connection** unless you start a threat-intelligence lookup yourself (VirusTotal / AbuseIPDB, with your own API key). Evidence files are only ever opened for reading.
+**Version 2.0 is a local web app.** Double-click `Hayabusa-GUI.exe` and it opens in your browser, on this computer only (`127.0.0.1`). Right-click any detection, on any page, to mark its phase and verdict: the **Hayabusa Timeline** builds itself from what you mark, re-sorts itself when you find something earlier, and goes into Word with **Copy image**.
 
-Hayabusa is the detection engine. Every detection is shown with its Sigma rule, rule ID, version, matched fields, severity and ATT&CK mapping. Baseline anomalies and threat-intel verdicts are computed by Hayabusa GUI and labelled as such; they are leads to check, not proof.
+**One file, offline by default.** `Hayabusa-GUI.exe` contains Hayabusa, its rules and the whole web interface; there is nothing to install and nothing is loaded from the internet. The tool makes **no network connection** unless you start a threat-intelligence lookup yourself. Evidence files are only ever opened for reading.
 
-> **This page is the manual.** Every screenshot below comes from the released 1.1.0 build on a **synthetic demo case** (ACME: four fictional hosts over six days, built from a public attack-sample log, with documentation IP addresses 192.0.2.x). The threat-intel answers in the screenshots come from a local stand-in for VirusTotal and AbuseIPDB. No real investigation data is shown. The red numbered boxes mark what each step is about.
+> **This page is the manual.** The screenshots come from the 2.0.1 build on the public [hayabusa-sample-evtx](https://github.com/Yamato-Security/hayabusa-sample-evtx) data set (real attack recordings published by Yamato Security; 68 hosts, 40,653 detections). No real investigation data is shown.
 
 ## Download
 
-- **[Download Hayabusa GUI 1.1.0 for Windows](https://github.com/AhmadAnasweh/Hayabusa-GUI/releases/latest)** (`Hayabusa-GUI-1.1.0-windows-x64.zip`, 28 MB). SHA-256: `edd61bc88dcecf76dcc05e1def463c175fa824e2518876c2fecc7759e927728d`
-- `Hayabusa-GUI.exe` SHA-256: `c7d6653ae9a2cd17100d81d25fe93ee572c96e73ad9e44a207de659644096b39`
-- [Source code](https://github.com/AhmadAnasweh/Hayabusa-GUI) (AGPL-3.0, like Hayabusa), [user guide](https://github.com/AhmadAnasweh/Hayabusa-GUI/blob/main/docs/user-guide.md), [known limitations](https://github.com/AhmadAnasweh/Hayabusa-GUI/blob/main/docs/known-limitations.md).
+- **[Download Hayabusa GUI 2.0.1 for Windows](https://github.com/AhmadAnasweh/Hayabusa-GUI/releases/latest)** (`Hayabusa-GUI-2.0.1-windows-x64.zip`, 28 MB). SHA-256: `348a8f5b733171ec9b596ff314161820a8e4da3b68b1a32564e859aef062edeb`
+- `Hayabusa-GUI.exe` SHA-256: `46ef8668e5777a03ad5939e5dfb4fa000a87741c9c1f127427f7a495142bcccd`
+- [Source code](https://github.com/AhmadAnasweh/Hayabusa-GUI) (AGPL-3.0, like Hayabusa), [user guide](https://github.com/AhmadAnasweh/Hayabusa-GUI/blob/main/docs/user-guide.md), [known limitations](https://github.com/AhmadAnasweh/Hayabusa-GUI/blob/main/docs/known-limitations.md), [test report](https://github.com/AhmadAnasweh/Hayabusa-GUI/blob/main/reports/TEST_REPORT.md).
 
-**Contents:** [1. Install](#_1-install-and-first-start) · [2. Analyse evidence](#_2-create-a-case-and-analyse-evidence) · [3. Tabs](#_3-tabs-several-pages-open-at-once) · [4. Alerts](#_4-alerts) · [5. Search](#_5-search) · [6. Indicator search](#_6-indicator-search) · [7. Threat intel](#_7-threat-intel-virustotal-and-abuseipdb) · [8. First-seen rules](#_8-first-seen-rules-ba-015-and-ba-016) · [9. Network topology](#_9-network-topology) · [10. Other pages](#_10-timeline-devices-anomalies-export) · [11. Shortcuts](#_11-keyboard-shortcuts) · [12. Privacy and limits](#_12-privacy-and-limitations)
+**Contents:** [What's new](#whats-new-in-20) · [1. Start](#_1-start) · [2. Evidence or Hayabusa results](#_2-evidence-or-hayabusa-results) · [3. Search](#_3-search) · [4. Marking](#_4-marking-everywhere) · [5. Hayabusa Timeline](#_5-hayabusa-timeline) · [6. Detection timeline](#_6-detection-timeline) · [7. Windows and settings](#_7-one-store-many-windows) · [8. Other pages](#_8-other-pages) · [9. Security and privacy](#_9-security-and-privacy) · [10. Shortcuts](#_10-keyboard-shortcuts)
 
-## 1. Install and first start
+## What's new in 2.0
 
-1. Download the zip and extract it to a folder of your choice (for example `C:\Tools\Hayabusa-GUI-1.1.0`). Keep cases on an SSD; the app tells you when a location is on a slow disk.
-2. Double-click `Hayabusa-GUI.exe`. Windows 10 and 11 need the Microsoft Edge WebView2 runtime, which current Windows already has.
-3. A short guide opens on the first start; **Guide** in the header shows it again, **⌨** lists the keyboard shortcuts.
+- **Runs in your browser** (Chrome or Edge, tested), no WebView2. Any page or panel opens in its own browser window; all windows stay in sync.
+- **Search** rebuilt as a Kibana Discover clone over every Hayabusa detection: KQL or Lucene, autocomplete with real values, did-you-mean, field statistics, filter pills, histogram, virtual results for 500k+ detections.
+- **Marking everywhere**: right-click → phase (13 ATT&CK-style phases plus your own, each with a colour), verdict, add to timeline, note, pivots; suggestions from MitreTactics that are never applied without your click; undo / redo.
+- **Hayabusa Timeline**: a split page (alert list + dynamic timeline builder) with vertical, horizontal and boxed layouts, free-text entries, pinning, redaction, and Copy image / PNG / SVG / Word / Markdown.
+- **Detection timeline** fixed: drag selects a time range, every host lane is reachable, hover works everywhere.
+- **Import Hayabusa results**: load a colleague's `csv-timeline` / `json-timeline` output as a case.
+- Tested end to end in Chrome and Edge with a real mouse and keyboard: 41 bugs found and fixed along the way ([test report](https://github.com/AhmadAnasweh/Hayabusa-GUI/blob/main/reports/TEST_REPORT.md)).
 
-**Antivirus:** Hayabusa's rules and its output quote real attack strings (Mimikatz command lines, PowerShell droppers), so Microsoft Defender may quarantine files in a case folder. On an analysis workstation, keep cases in a folder excluded from real-time scanning, as your organisation's policy allows. Never disable your antivirus for it.
+## 1. Start
 
-## 2. Create a case and analyse evidence
+1. Download the zip and extract it to a folder of your choice (for example `C:\Tools\Hayabusa-GUI-2.0.1`). Keep cases on an SSD.
+2. Double-click `Hayabusa-GUI.exe`. Your default browser opens on `http://127.0.0.1:<port>`, already signed in. A short guide appears the first time; **⌨** lists the keyboard shortcuts.
+3. Starting it again opens another signed-in tab. Its icon in the notification area opens one too; right-click the icon or press **Quit** in the header to stop it (marks, timeline and settings are saved and come back next time). Closed all tabs? It ends by itself after 30 minutes.
 
-A **case** is a folder (`<name>.case`) that holds everything about one investigation: the database, the search index, Hayabusa's own output (kept as evidence, with SHA-256 checks) and your notes. Create one on the start page with a name and a location, or open an existing case.
+**Antivirus:** Hayabusa's rules and its output quote real attack strings (Mimikatz command lines, PowerShell droppers). Microsoft Defender may quarantine files in a case folder, and products that scan web traffic (for example Kaspersky's web protection) may block the browser's connection to Hayabusa GUI on `127.0.0.1`; the header then says **⚠ Antivirus blocked N answers**. Keep cases in a folder excluded from scanning and exclude `http://127.0.0.1` from web scanning, as your organisation's policy allows. Never disable your antivirus for it.
 
-![The case page of the demo case](/notes/files/hayabusa-gui-01-case.png)
+## 2. Evidence or Hayabusa results
 
-*The case page: evidence, hosts and clocks, provenance (exact Hayabusa build and rule commit). The pages are on the left; each has a key. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-01-case.png).*
+**New case** on the Cases page: a name, where to save it, and the evidence (folders or `.evtx` files: browse, or type / paste a path). **Start analysis** asks which extra rules to run (your Sigma folders, community packs, baseline rules), hashes every file, runs Hayabusa and builds the indexes. Already ran Hayabusa? **Import Hayabusa results** loads its CSV or JSON output (any profile) as a case; broken lines are skipped and listed.
 
-1. **Add folder…** (or type / paste a path, or drag folders onto the window). Subfolders are searched for `.evtx` files; a folder per endpoint works well.
-2. Press **Start analysis**.
+![A colleague's Hayabusa CSV imported as a case, marked and laid out as phase boxes](/notes/files/hayabusa-gui-2-01-import.png)
 
-![Evidence chosen, ready to start](/notes/files/hayabusa-gui-02-add-evidence.png)
+## 3. Search
 
-*Evidence added. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-02-add-evidence.png).*
+A Kibana Discover over every detection of the case. Type KQL (`Level:crit`, `EventID:4624 and LogonType:10`, `MitreTactics:*Lateral*`, `"psexec"`) or switch to Lucene; every Hayabusa column and every event field is a field, and so are your marks (`Phase:`, `Verdict:`, `OnTimeline:true`). The histogram shows when the hits happened: drag across it to set the time range for every page.
 
-Before every analysis a dialog asks which rules run besides Hayabusa's built-in set: **your own Sigma rules** (any folder of `.yml`; generic Sigma is converted for Sysmon and built-in logs), the bundled **community packs**, and the **built-in baseline rules**. At the bottom it **offers threat intelligence**: tick it and enter your VirusTotal and/or AbuseIPDB API key (or use the saved one) to check every public IP address of the case as soon as the analysis is done (see [section 7](#_7-threat-intel-virustotal-and-abuseipdb)).
+![The Search page](/notes/files/hayabusa-gui-2-02-search.png)
 
-![The dialog before an analysis, with the threat-intel offer](/notes/files/hayabusa-gui-03-analysis-dialog-intel.png)
+**Autocomplete** offers field names, operators and the real values of the case with their counts; mistakes are underlined with a one-click **Use …** fix.
 
-*① Optional threat intelligence, asked before the analysis starts. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-03-analysis-dialog-intel.png).*
+![Autocomplete with values from the case](/notes/files/hayabusa-gui-2-03-autocomplete.png)
 
-The progress bar shows files, bytes, events and detections with an estimated time; you can keep working while it runs.
+The field list shows each field's top values (⊕ / ⊖ add include / exclude filter pills); **▸** expands a row into a table of every field (or its JSON), with **Surrounding events** one click away. Columns can be added, dragged, resized and sorted; **Export ▾** saves the whole result as CSV or JSON Lines.
 
-## 3. Tabs: several pages open at once
+![An expanded result](/notes/files/hayabusa-gui-2-04-expanded-row.png)
 
-Every page opens in a **tab**, like pages in a browser or searches in Kibana Discover. A tab keeps everything as you left it: the query, filters, time range, results, scroll position and its own detail panel. Jump between tabs and nothing is reloaded or lost.
+## 4. Marking everywhere
 
-- Click a page on the left to go to its tab. **Ctrl+click** or **middle click** a page (or **＋** at the end of the tab bar) to open it in a **new tab**: two Search tabs, three Indicator searches, each with its own time range.
-- Drill-downs ("Show in search", "Open evidence events", "Indicator search for this value") open a new tab, so the page you came from stays as it was.
-- Close a tab with **✕**, a middle click or **Ctrl+W**; **Ctrl+Tab** switches. Right-click a tab to duplicate it, move it or close the others; drag to reorder.
-- The tabs of a case are remembered: open the case again tomorrow and they are back.
+Right-click a detection on any page (Search, Alerts, Attack summary, both timelines): suggested phases from its MitreTactics come first, then **Mark as phase**, **Verdict**, **Add to timeline**, **Add note…**, **Pivot** (same computer, same user, ±5 minutes, same rule) and **Surrounding events**. Select several rows (Ctrl / Shift + click, or "Select all results") to mark them together. Every change can be undone (Ctrl+Z).
 
-![Two Search tabs and other pages open](/notes/files/hayabusa-gui-09-two-search-tabs.png)
+![The marking menu with suggestions from MitreTactics](/notes/files/hayabusa-gui-2-05-marking-menu.png)
 
-*① Two Search tabs side by side with their own queries; ② Ctrl+click a page for a new tab. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-09-two-search-tabs.png).*
+Marked detections show their phase colour on every page, at once, in every window:
 
-Every page fits the window: long lists scroll inside their own box instead of making the page endless.
+![Marked rows in Search](/notes/files/hayabusa-gui-2-06-marked-rows.png)
 
-## 4. Alerts
+## 5. Hayabusa Timeline
 
-The **Alerts** page is the alert channel: one card per rule and host, from your own Sigma rules, community packs, IOC lists, the baseline rules and Hayabusa's high/critical detections. Each card says what was detected, on which host and file, which rule caught it, the key fields, and lets you **acknowledge**, **escalate** or mark a **false positive**. **Show events** opens the raw events in a new Search tab.
+The alert list on the left, the timeline of what you marked on the right. Mark something in Search and it is already here, coloured and in place. Find something earlier later on, and the timeline moves it to its place, extends the time span, re-orders the phase boxes and animates the change. Drag an entry to pin it somewhere else, add free-text entries (+ Entry), rename, group repeats.
 
-![Alerts with a first-seen alert](/notes/files/hayabusa-gui-04-alerts.png)
+![Hayabusa Timeline, vertical layout](/notes/files/hayabusa-gui-2-07-timeline-vertical.png)
 
-*① The tab bar; ② a first-seen alert (BA-015) raised by the threat-intel rules. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-04-alerts.png).*
+**Boxes** puts each phase in its own card, in the order the attack happened:
 
-## 5. Search
+![Hayabusa Timeline, boxes](/notes/files/hayabusa-gui-2-08-timeline-boxes.png)
 
-Search over all **detections** and all **raw events**, the way Kibana Discover works.
+**Copy image** puts the timeline on the clipboard as a sharp PNG (2×) to paste into Word; **Export ▾** saves PNG, SVG, a Word document or a Markdown table. Light or dark, UTC or local time, any width, hostnames on or off, and **redact** (hosts, IPs and users become stable pseudonyms). This is the pasted picture of a redacted horizontal timeline:
 
-![The Search page](/notes/files/hayabusa-gui-05-search.png)
+![The picture Copy image puts on the clipboard (redacted)](/notes/files/hayabusa-gui-2-09-copy-image.png)
 
-*① Query bar; ② histogram of the hits; ③ the fields of the results; ④ detections or raw events. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-05-search.png).*
+## 6. Detection timeline
 
-**The query bar** takes free text and `Field:value` together. Field names work in any letter case and Windows paths work as typed:
+Every detection per host over time (all severities). **Drag** across the lanes to select a time range (also inside the current one, to narrow it down), drag its edges to resize it, its band on the axis to move it; presets and start / end boxes do the same. The wheel scrolls the host lanes; the wheel on the axis or Ctrl+wheel zooms. Hover anything for details; right-click to mark.
 
-| You type | It finds |
-| --- | --- |
-| `mimikatz` | the word anywhere in the event |
-| `administrator EventID:4625` | failed logons that mention administrator |
-| `EventID:4624 AND LogonType:3` | network logons |
-| `image:svchost.exe` | `Image` (any letter case) |
-| `C:\Windows\Temp\x.exe` | the path as typed |
-| `User:"NT AUTHORITY\SYSTEM"` | backslashes inside quotes as typed |
-| `(EventID:4624 OR EventID:4625) AND NOT host:DC01` | logons anywhere except DC01 |
-| `powershell -enc` | the text "-enc" (a command-line switch) |
-| `NOT EventID:4624` | everything except 4624 |
+![Detection timeline with a selected range](/notes/files/hayabusa-gui-2-10-detection-timeline.png)
 
-When the tool had to adjust what you typed (field names, quoting), the line *searched as* shows the exact query it ran.
+## 7. One store, many windows
 
-**Right-click any value** (host, Event ID, channel, or any field in the *Event data* column) for **Include**, **Exclude**, **Contains**, **Does not contain**, search it in a new tab, run an Indicator search for it, or copy it. In a Search tab the filter is added to that search; on any other page it opens a new Search tab.
+One state for everything: the time range, query, filters, selection, marks, timeline and page settings. Change it on one page and every page and window shows it. **⧉** opens the current page in its own browser window (the Hayabusa Timeline can detach its list and its graphic separately); windows remember their size and position. **Save as default** stores your setup; **Default** returns to it (marks are never touched).
 
-![Right-click on an Event ID](/notes/files/hayabusa-gui-06-search-right-click.png)
+## 8. Other pages
 
-*① Right-click a value, here Event ID 4624; ② the menu. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-06-search-right-click.png).*
+The Alerts channel (your Sigma rules, community packs, baseline anomalies and Hayabusa's high / critical detections), the Attack summary, Devices, Network topology, Process tree, Indicator search, Anomaly dashboard, Threat intel (VirusTotal / AbuseIPDB with your own keys, off by default) and Export (HTML, PDF, Word, CSV, JSON, IOC list, Sigma) work as in 1.1, now in the browser. The [user guide](https://github.com/AhmadAnasweh/Hayabusa-GUI/blob/main/docs/user-guide.md) describes each of them.
 
-**No syntax needed:** **＋ Add filter** opens a form. Pick a field (the fields of this case, those in the current results first), an operator and a value (the most common values in the results are offered):
+## 9. Security and privacy
 
-![The filter builder](/notes/files/hayabusa-gui-07-filter-builder.png)
+- Listens on `127.0.0.1` only. Every start creates a new session token; the browser is signed in once by the launcher, and every API call carries the token, so other programs and web sites on the same computer cannot read your case. Foreign `Host` / `Origin` headers are refused, the page runs under a strict Content-Security-Policy, and the log keeps only method names and timings.
+- Tabs from an earlier start say *This tab is no longer signed in* and never sign themselves in again: start Hayabusa GUI again for a new tab.
+- No network connection unless you start a threat-intelligence lookup (only public IP addresses are sent).
+- Evidence is opened read-only and hashed; every export records the Hayabusa version, rule set and input hashes.
 
-*① Field, ② operator (is, is not, contains, does not contain, is one of, is none of, exists, does not exist, is between), ③ value. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-07-filter-builder.png).*
+## 10. Keyboard shortcuts
 
-*Is* matches the whole words of the value (letter case does not matter); *contains* also inside words (`mimi` finds `mimikatz.exe`). Filters show as pills under the query bar: click one to edit it, **±** switches include/exclude, **●** switches it off without removing it, **✕** removes it.
-
-![Filter pills](/notes/files/hayabusa-gui-08-filter-pills.png)
-
-*① An exclude filter (from the right-click menu) and a "contains" filter (from the builder). [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-08-filter-pills.png).*
-
-**Histogram:** drag across the bars to search only that period; click one bar for its bin. **Fields:** click a field for its most common values with **＋** / **－**, or *Add as column*. Each Search tab has its own time range (From / To, *Whole case*, *Timeline selection*).
-
-Click a row for its details. The detail panel opens **inside the tab**, next to the results; hover a value and press **＋** / **－**, or right-click it.
-
-![The detail panel inside a Search tab](/notes/files/hayabusa-gui-10-detail-panel.png)
-
-*① The raw event of the selected row: detections on it, source file with SHA-256, every field. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-10-detail-panel.png).*
-
-## 6. Indicator search
-
-Type any value (IP address, user, file name, hash, host or text) to see **where it appears in the case**: hosts light up on the map, the activity strip shows when, and the lists at the bottom give the events, detections, rules and related values. The lists scroll in their own box, so the map stays in view; every Indicator search tab has its own value and time range.
-
-![Indicator search for an IP address](/notes/files/hayabusa-gui-11-indicator-search.png)
-
-*① The value; ② its threat-intel verdict and country; ③ events, detections, rules and related values. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-11-indicator-search.png).*
-
-## 7. Threat intel: VirusTotal and AbuseIPDB
-
-Optional and **off by default**. The **Threat intel** page (key **V**) lists every IP address of the case: how often it connected in and out, successful logons from it, which hosts it touched and when. When you start a lookup, the **public** addresses are checked with VirusTotal and/or AbuseIPDB.
-
-1. Open **API keys & settings**, paste your VirusTotal key ([get one](https://www.virustotal.com/gui/my-apikey)) and/or your AbuseIPDB key ([get one](https://www.abuseipdb.com/account/api)). **Test** checks a key without sending case data; **Save** stores it encrypted with Windows DPAPI for your Windows account. Keys are never written into a case or an export.
-2. Set the **requests per minute** of your plan (VirusTotal public API: 4 a minute, 500 a day; AbuseIPDB free: 1,000 checks a day).
-3. Edit the **high-risk countries** if you need to.
-
-![Threat intel settings](/notes/files/hayabusa-gui-12-intel-settings.png)
-
-*① Your API keys; ② the high-risk countries; ③ the first-seen rules and their window. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-12-intel-settings.png).*
-
-4. Tick the services and press **Start lookup**. Addresses are checked most relevant first (logons from them, then inbound connections). **Stop** stops after the current request; **Continue** checks the rest later (for example when the daily quota is reset).
-
-![Threat intel results](/notes/files/hayabusa-gui-13-intel-results.png)
-
-*① Start / stop and progress per service; ② verdict counts (click a card to list only those); ③ the table: verdict, country, VirusTotal engines, AbuseIPDB confidence, owner and the reason. [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-13-intel-results.png).*
-
-**Verdicts** (Hayabusa GUI's reading of the answers, with the reason shown):
-
-| Verdict | When |
-| --- | --- |
-| **malicious** | VirusTotal: 3 or more engines say malicious, **or** AbuseIPDB confidence ≥ 75 %, **or** the address is in a **high-risk country** |
-| **suspicious** | VirusTotal: 1–2 engines malicious (or 2+ suspicious), **or** AbuseIPDB 25–74 % |
-| **clean** | checked, none of the above |
-| **not checked** | no answer yet |
-
-The default **high-risk countries** are the Netherlands, Russia, Ukraine, China, Singapore, Thailand, Vietnam and Iran (NL, RU, UA, CN, SG, TH, VN, IR). An address registered there is marked malicious even when both services call it clean, so review it: a country is where an address is registered, not who used it. Changing the list changes the verdicts at once without new requests.
-
-Click an address for an Indicator search (Ctrl+click: new tab). The verdict also appears in Indicator search and on the Network topology.
-
-## 8. First-seen rules (BA-015 and BA-016)
-
-Two built-in rules run after every lookup (switch them off or change the window in the settings):
-
-- **BA-015, per device:** an internet address, or a **country**, connected to a device for the first time within the window (default **1 day**): nothing from it to that device in the 24 hours before.
-- **BA-016, whole case:** the same for the case as a whole; the first device it reached is named.
-
-With a 2-day window, "first time" means nothing from that address (or country) in the 2 days before. Inbound connections and logons always count; outbound connections count when the address is malicious or in a high-risk country. A device needs as many days of logs as the window before the connection, otherwise there is nothing to compare with and no alert is made. Severity is **high** for a high-risk country or a malicious address, **medium** for a new country or a suspicious address, **low** for a new address otherwise. The alerts appear on **Alerts** (see the screenshot in [section 4](#_4-alerts)) and on the **Anomaly dashboard**, with the exact reason ("country RU: never before in the logs; address 192.0.2.3: never before").
-
-## 9. Network topology
-
-Who connected to whom: case endpoints in the middle, the internet on the left, internal subnets and other hosts on the right; **Attack flow**, **Host-centric**, **Matrix** and **Entity graph** are other views of the same connections. The time window above it filters the drawing; hover a node to highlight its links, click it for details. Malicious addresses are drawn in red with their country.
-
-![Network topology in the light theme](/notes/files/hayabusa-gui-14-topology-light.png)
-
-*① Malicious addresses with their country; ② light / dark theme (key T). [Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-14-topology-light.png).*
-
-## 10. Timeline, devices, anomalies, export
-
-- **Hayabusa timeline** (key 4): detections of the built-in rules per host over time. **Shift+drag** selects a time range that the attack summary and exports use.
-
-![Hayabusa timeline](/notes/files/hayabusa-gui-15-timeline.png)
-
-*[Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-15-timeline.png).*
-
-- **Devices** (key 6): every endpoint as a computer on a network map; click one for its own page (alerts, timelines, connections, anomalies, accounts, evidence files).
-
-![Devices](/notes/files/hayabusa-gui-16-devices.png)
-
-*[Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-16-devices.png).*
-
-- **Anomaly dashboard** (key 8): the built-in baseline rules BA-001 to BA-016 (volume spikes against each host's own history, first-time contacts, logons after password guessing, rare processes, new services, and the first-seen threat-intel rules).
-
-![Anomaly dashboard](/notes/files/hayabusa-gui-17-anomaly.png)
-
-*[Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-17-anomaly.png).*
-
-- **Export** (key E): HTML, PDF, DOCX reports, CSV/JSON timelines, IOC lists and Sigma rules, for the selected range or the whole case.
-
-![Export](/notes/files/hayabusa-gui-18-export.png)
-
-*[Open full size](https://ahmad.anasweh.com/notes/files/hayabusa-gui-18-export.png).*
-
-## 11. Keyboard shortcuts
-
-| Key | Action |
-| --- | --- |
-| `1`–`9`, `0`, `I`, `V`, `N`, `E` | pages (the key is shown next to each) |
-| Ctrl+click / middle click a page | open it in a new tab |
-| Ctrl+W · Ctrl+Tab | close the tab · next tab |
-| `/` | Search: type a query |
-| right-click a value | include / exclude / contains / copy / Indicator search |
-| `T` · `U` | dark / light theme · UTC / local time |
-| Shift+drag on the timeline | select a time range |
-| Esc | close the detail panel, menu or dialog |
-
-## 12. Privacy and limitations
-
-- **No network access** unless you start a threat-intel lookup; then only **public** IP addresses are sent (never private, loopback, link-local or documentation addresses), one per HTTPS request through Windows' own TLS, to the services you choose. API keys are encrypted with Windows DPAPI.
-- Evidence files are opened read-only and hashed (SHA-256) before the analysis; Hayabusa's own output is kept in the case and re-verified when you open a detection's original line.
-- Baseline anomalies, first-seen alerts and threat-intel verdicts are statistics and lookups, not detections: check them.
-- With the VirusTotal public API (500 lookups a day), a case with more than 500 public addresses takes more than one day; *Continue* picks up where it stopped.
-- The full list is in [known limitations](https://github.com/AhmadAnasweh/Hayabusa-GUI/blob/main/docs/known-limitations.md).
-
-Hayabusa GUI is an unofficial tool and is not affiliated with Yamato Security. Hayabusa is © Yamato Security (AGPL-3.0); the detection rules are under the Detection Rule License 1.1; licences of every bundled component ship in the `licenses` folder.
+`1` Cases · `2` Alerts · `3` Attack summary · `4` Search · `5` Hayabusa Timeline · `6` Detection timeline · `7` Custom Sigma timeline · `8` Devices · `9` Network topology · `0` Process tree · `I` Indicator search · `Y` Anomaly dashboard · `V` Threat intel · `N` Annotations · `E` Export · `/` search · `T` theme · `U` time zone · `Ctrl+Z` / `Ctrl+Y` undo / redo · `Esc` close · `?` all shortcuts.
